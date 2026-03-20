@@ -24,3 +24,135 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+/* 计时面板样式 */
+.timer-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    background: linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.1);
+    padding: 20px;
+    z-index: 1000;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.panel-title {
+    text-align: center;
+    color: #2c3e50;
+    margin: 0 0 20px 0;
+    font-size: 18px;
+    font-weight: 600;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e8eef4;
+}
+
+.current-time,
+.best-time {
+    margin-bottom: 16px;
+    text-align: center;
+}
+
+.current-time .label,
+.best-time .label {
+    display: block;
+    color: #7f8c8d;
+    font-size: 12px;
+    margin-bottom: 6px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.current-time .time-display {
+    font-size: 36px;
+    font-weight: 700;
+    color: #3498db;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    text-shadow: 0 2px 4px rgba(52, 152, 219, 0.2);
+}
+
+.best-time .time-display {
+    font-size: 28px;
+    font-weight: 700;
+    color: #e74c3c;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    text-shadow: 0 2px 4px rgba(231, 76, 60, 0.2);
+}
+
+.best-time {
+    background: linear-gradient(135deg, #fff5f5 0%, #ffebee 100%);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid rgba(231, 76, 60, 0.2);
+}
+
+.reset-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%) !important;
+    border-radius: 10px !important;
+    padding: 12px 20px !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.reset-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(52, 152, 219, 0.4) !important;
+}
+
+.reset-btn:active {
+    transform: translateY(0);
+}
+
+/* 响应式适配 */
+@media (max-width: 1200px) {
+    .timer-panel {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        margin: 0 auto 20px auto;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+        width: auto;
+        max-width: 500px;
+    }
+
+    .panel-title {
+        border-bottom: none;
+        padding-bottom: 0;
+        margin: 0;
+        border-right: 2px solid #e8eef4;
+        padding-right: 20px;
+    }
+
+    .current-time,
+    .best-time {
+        margin: 0;
+        padding: 0 15px;
+    }
+
+    .best-time {
+        background: none;
+        border: none;
+        padding: 0 15px;
+    }
+
+    .reset-btn {
+        width: auto;
+        padding: 10px 24px !important;
+    }
+}

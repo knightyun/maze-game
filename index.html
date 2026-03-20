@@ -31,6 +31,21 @@
         <div id="maze-ball" class="deep-orange accent-3"></div>
       </div>
     </div>
+    <!-- 计时面板 -->
+    <div class="timer-panel">
+      <h5 class="panel-title">游戏计时</h5>
+      <div class="current-time">
+        <span class="label">当前用时</span>
+        <div class="time-display" id="currentTime">0.0</div>
+      </div>
+      <div class="best-time">
+        <span class="label">历史最快</span>
+        <div class="time-display" id="bestTime">--</div>
+      </div>
+      <button class="reset-btn btn waves-effect waves-light" onclick="resetTimer()">
+        重置计时
+      </button>
+    </div>
     <!-- 控制面板 -->
     <div class="row center-align">
       <div class="control teal col s12 m6 offset-m3
