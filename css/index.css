@@ -24,3 +24,121 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+/* 计时面板样式 */
+.timer-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    background: linear-gradient(145deg, #ffffff, #f5f5f5);
+    border-radius: 16px;
+    padding: 20px 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15), 0 2px 8px rgba(0, 0, 0, 0.1);
+    text-align: center;
+    z-index: 1000;
+    border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+.timer-title {
+    font-size: 14px;
+    color: #666;
+    font-weight: 600;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.timer-current {
+    font-size: 42px;
+    font-weight: 700;
+    color: #00695c;
+    line-height: 1;
+    margin: 5px 0;
+    font-family: 'Courier New', monospace;
+    text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.timer-unit {
+    font-size: 12px;
+    color: #999;
+    margin-bottom: 15px;
+}
+
+.timer-divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, #ddd, transparent);
+    margin: 15px 0;
+}
+
+.timer-best-label {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 5px;
+}
+
+.timer-best {
+    font-size: 24px;
+    font-weight: 600;
+    color: #ff6f00;
+    margin-bottom: 15px;
+    font-family: 'Courier New', monospace;
+}
+
+.timer-best.new-record {
+    color: #d32f2f;
+    animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+.timer-reset-btn {
+    width: 100%;
+    padding: 10px 0;
+    background: linear-gradient(145deg, #00897b, #00695c);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 105, 92, 0.3);
+}
+
+.timer-reset-btn:hover {
+    background: linear-gradient(145deg, #00695c, #004d40);
+    box-shadow: 0 4px 12px rgba(0, 105, 92, 0.4);
+    transform: translateY(-1px);
+}
+
+.timer-reset-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 105, 92, 0.3);
+}
+
+/* 新纪录弹窗样式 */
+.new-record-modal {
+    background: linear-gradient(145deg, #fff8e1, #ffecb3) !important;
+}
+
+.new-record-modal h4 {
+    color: #e65100 !important;
+    font-weight: 700 !important;
+}
+
+.new-record-modal p {
+    color: #f57c00 !important;
+    font-size: 18px !important;
+}
+
+/* 响应式：小屏幕隐藏计时面板 */
+@media (max-width: 900px) {
+    .timer-panel {
+        display: none;
+    }
+}
