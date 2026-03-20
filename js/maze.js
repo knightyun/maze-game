@@ -4,6 +4,101 @@
  * @license MIT License. <https://raw.githubusercontent.com/knightyun/maze-game/master/LICENSE>
  */
 
+// 计时器相关变量
+let timerInterval = null;
+let startTime = null;
+let elapsedTime = 0;
+let isTimerRunning = false;
+
+// DOM 元素
+const currentTimeDisplay = document.getElementById('currentTime');
+const bestTimeDisplay = document.getElementById('bestTime');
+
+// 页面加载时读取历史纪录
+loadBestTime();
+
+/**
+ * 开始计时
+ */
+function startTimer() {
+    if (isTimerRunning) return;
+    
+    startTime = Date.now() - elapsedTime;
+    isTimerRunning = true;
+    
+    timerInterval = setInterval(() => {
+        elapsedTime = Date.now() - startTime;
+        updateTimeDisplay();
+    }, 100);
+}
+
+/**
+ * 停止计时
+ */
+function stopTimer() {
+    if (!isTimerRunning) return;
+    
+    clearInterval(timerInterval);
+    isTimerRunning = false;
+    
+    // 检查是否打破纪录
+    checkBestTime();
+}
+
+/**
+ * 重置计时
+ */
+function resetTimer() {
+    clearInterval(timerInterval);
+    isTimerRunning = false;
+    elapsedTime = 0;
+    startTime = null;
+    updateTimeDisplay();
+}
+
+/**
+ * 更新时间显示
+ */
+function updateTimeDisplay() {
+    const seconds = (elapsedTime / 1000).toFixed(1);
+    currentTimeDisplay.textContent = seconds;
+}
+
+/**
+ * 加载历史最快时间
+ */
+function loadBestTime() {
+    const bestTime = localStorage.getItem('mazeBestTime');
+    if (bestTime) {
+        bestTimeDisplay.textContent = parseFloat(bestTime).toFixed(1);
+    } else {
+        bestTimeDisplay.textContent = '--';
+    }
+}
+
+/**
+ * 检查是否打破纪录
+ */
+function checkBestTime() {
+    const currentSeconds = elapsedTime / 1000;
+    const bestTime = localStorage.getItem('mazeBestTime');
+    
+    if (!bestTime || currentSeconds < parseFloat(bestTime)) {
+        // 打破纪录
+        localStorage.setItem('mazeBestTime', currentSeconds.toString());
+        bestTimeDisplay.textContent = currentSeconds.toFixed(1);
+        
+        // 弹窗提示
+        M.toast({
+            html: `<span class="yellow-text text-accent-4">
+                    🎉🎉 新纪录！用时：${currentSeconds.toFixed(1)} 秒 🎉🎉
+                   </span>`,
+            displayLength: 3000,
+            classes: 'new-record-toast'
+        });
+    }
+}
+
 /**
  * 迷宫类实现
  *
@@ -974,6 +1069,9 @@ class Maze {
         this.curKey = '';
         window.clearInterval(this.int);
 
+        // 停止计时
+        stopTimer();
+
         // 信息提示
         if (this.w === 101 && !this.useHint) {
             // 游戏彩蛋
@@ -1119,12 +1217,18 @@ function reGenMaze() {
         height: +elMazeSize.value,
         gameLevel: +elGameLevel.value,
     });
+
+    // 重置计时
+    resetTimer();
 }
 
 // 开始游戏
 function startGame() {
     // 开始移动小球
     maze.startMove();
+
+    // 开始计时
+    startTimer();
 
     // 禁用开始按钮
     elStartGame.classList.add("disabled");
@@ -1253,6 +1357,9 @@ elMazeSize.addEventListener("change", function () {
 
     elMazeWrapper.style.width = maze.w * maze.step + "px";
     elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
+
+    // 重置计时
+    resetTimer();
 });
 
 // 监听游戏难度调整
@@ -1262,6 +1369,9 @@ elGameLevel.addEventListener("change", function () {
         height: +elMazeSize.value,
         gameLevel: +this.value,
     });
+
+    // 重置计时
+    resetTimer();
 });
 
 // 缩放迷宫地图以适应页面
