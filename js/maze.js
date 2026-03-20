@@ -4,6 +4,102 @@
  * @license MIT License. <https://raw.githubusercontent.com/knightyun/maze-game/master/LICENSE>
  */
 
+// ==================== 步数统计模块 ====================
+
+const StepCounter = {
+    currentSteps: 0,
+    isGameActive: false,
+    lastBallPosition: { x: 0, y: 0 },
+
+    // 初始化步数统计
+    init: function() {
+        this.currentSteps = 0;
+        this.isGameActive = true;
+        this.updateDisplay();
+        this.loadBestSteps();
+    },
+
+    // 重置步数统计
+    reset: function() {
+        this.currentSteps = 0;
+        this.isGameActive = true;
+        this.updateDisplay();
+    },
+
+    // 停止步数统计（通关时调用）
+    stop: function() {
+        this.isGameActive = false;
+    },
+
+    // 记录有效移动步数
+    recordMove: function(ballX, ballY) {
+        if (!this.isGameActive) return;
+
+        // 检查位置是否发生变化（有效移动）
+        const moved = Math.abs(ballX - this.lastBallPosition.x) > 0.5 ||
+                      Math.abs(ballY - this.lastBallPosition.y) > 0.5;
+
+        if (moved) {
+            this.currentSteps++;
+            this.lastBallPosition = { x: ballX, y: ballY };
+            this.updateDisplay();
+        }
+    },
+
+    // 更新显示
+    updateDisplay: function() {
+        const currentStepsEl = document.getElementById('current-steps');
+        if (currentStepsEl) {
+            currentStepsEl.textContent = this.currentSteps;
+        }
+    },
+
+    // 获取当前迷宫尺寸对应的存储键
+    getStorageKey: function() {
+        const size = elMazeSize ? elMazeSize.value : '31';
+        const level = elGameLevel ? elGameLevel.value : '0';
+        return `maze_best_steps_${size}_${level}`;
+    },
+
+    // 加载历史最少步数
+    loadBestSteps: function() {
+        const key = this.getStorageKey();
+        const bestSteps = localStorage.getItem(key);
+        const bestStepsEl = document.getElementById('best-steps');
+        const difficultyEl = document.getElementById('current-difficulty');
+
+        if (bestStepsEl) {
+            bestStepsEl.textContent = bestSteps ? bestSteps + '步' : '暂无纪录';
+        }
+
+        if (difficultyEl) {
+            const size = elMazeSize ? elMazeSize.value : '31';
+            const levelText = elGameLevel ? elGameLevel.options[elGameLevel.selectedIndex].text : '简单';
+            difficultyEl.textContent = `${size}x${size} · ${levelText}`;
+        }
+    },
+
+    // 检查并更新历史纪录
+    checkAndUpdateRecord: function() {
+        const key = this.getStorageKey();
+        const currentBest = localStorage.getItem(key);
+
+        if (!currentBest || this.currentSteps < parseInt(currentBest)) {
+            localStorage.setItem(key, this.currentSteps.toString());
+            this.loadBestSteps();
+            return true; // 新纪录
+        }
+        return false; // 未打破纪录
+    },
+
+    // 获取当前步数
+    getCurrentSteps: function() {
+        return this.currentSteps;
+    }
+};
+
+// ==================== 迷宫类实现 ====================
+
 /**
  * 迷宫类实现
  *
@@ -710,6 +806,9 @@ class Maze {
         elBall.style.height = d + "px";
         elBall.style.left = this.ballX + "px";
         elBall.style.top = this.ballY + "px";
+
+        // 初始化步数统计的小球位置
+        StepCounter.lastBallPosition = { x: this.ballX, y: this.ballY };
     }
 
     /**
@@ -795,6 +894,10 @@ class Maze {
         ) {
             this.arriveExit();
         }
+
+        // 记录有效移动步数
+        StepCounter.recordMove(this.ballX, this.ballY);
+
         // 移动小球
         elBall.style.left = this.ballX + "px";
         elBall.style.top = this.ballY + "px";
@@ -974,6 +1077,13 @@ class Maze {
         this.curKey = '';
         window.clearInterval(this.int);
 
+        // 停止步数统计
+        StepCounter.stop();
+
+        // 检查是否打破纪录
+        const isNewRecord = StepCounter.checkAndUpdateRecord();
+        const currentSteps = StepCounter.getCurrentSteps();
+
         // 信息提示
         if (this.w === 101 && !this.useHint) {
             // 游戏彩蛋
@@ -994,12 +1104,24 @@ class Maze {
             });
         } else {
             // 正常提示
-            M.toast({
-                html: `<span class="orange-text text-accent-4">
-                        ✨✨恭喜抵达出口🎉🎉请重新开始游戏
-                       </span>`,
-                displayLength: 3000,
-            });
+            if (isNewRecord) {
+                // 新纪录弹窗
+                M.toast({
+                    html: `<span class="orange-text text-accent-4">
+                            🎉🎉 恭喜通关！打破纪录！🎉🎉<br>
+                            步数：${currentSteps}步
+                           </span>`,
+                    displayLength: 5000,
+                });
+            } else {
+                M.toast({
+                    html: `<span class="orange-text text-accent-4">
+                            ✨✨恭喜抵达出口🎉🎉请重新开始游戏<br>
+                            本次步数：${currentSteps}步
+                           </span>`,
+                    displayLength: 3000,
+                });
+            }
         }
     }
 
@@ -1119,6 +1241,10 @@ function reGenMaze() {
         height: +elMazeSize.value,
         gameLevel: +elGameLevel.value,
     });
+
+    // 重置步数统计
+    StepCounter.reset();
+    StepCounter.loadBestSteps();
 }
 
 // 开始游戏
@@ -1219,6 +1345,9 @@ function genMaze(options) {
     elGameHint.classList.remove("scale-in");
     elGameHint.classList.add("scale-out");
 
+    // 初始化步数统计
+    StepCounter.init();
+
     return new Maze(_options);
 }
 
@@ -1253,6 +1382,9 @@ elMazeSize.addEventListener("change", function () {
 
     elMazeWrapper.style.width = maze.w * maze.step + "px";
     elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
+
+    // 更新步数统计的难度显示
+    StepCounter.loadBestSteps();
 });
 
 // 监听游戏难度调整
@@ -1262,6 +1394,9 @@ elGameLevel.addEventListener("change", function () {
         height: +elMazeSize.value,
         gameLevel: +this.value,
     });
+
+    // 更新步数统计的难度显示
+    StepCounter.loadBestSteps();
 });
 
 // 缩放迷宫地图以适应页面
