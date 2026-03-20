@@ -24,3 +24,78 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+/* 步数统计面板样式 */
+.step-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1000;
+}
+
+.step-card {
+    width: 180px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    padding: 20px;
+    text-align: center;
+}
+
+.step-title {
+    margin: 0 0 15px 0;
+    color: #00695c;
+    font-size: 18px;
+    font-weight: 600;
+    border-bottom: 2px solid #e0f2f1;
+    padding-bottom: 10px;
+}
+
+.step-item {
+    margin: 12px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.step-label {
+    color: #555;
+    font-size: 14px;
+}
+
+.step-value {
+    color: #ff5722;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.step-difficulty {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px dashed #ddd;
+    font-size: 12px;
+    color: #888;
+}
+
+/* 新纪录弹窗样式 */
+.new-record-modal {
+    text-align: center;
+}
+
+.new-record-modal h4 {
+    color: #ff5722;
+    margin-bottom: 20px;
+}
+
+.new-record-modal .record-info {
+    font-size: 18px;
+    margin: 15px 0;
+    color: #333;
+}
+
+.new-record-modal .record-steps {
+    color: #ff5722;
+    font-size: 36px;
+    font-weight: bold;
+}
