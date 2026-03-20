@@ -974,6 +974,12 @@ class Maze {
         this.curKey = '';
         window.clearInterval(this.int);
 
+        // 停止计时并检查记录
+        var finalTime = stopTimer();
+        if (finalTime) {
+            checkNewRecord(finalTime);
+        }
+
         // 信息提示
         if (this.w === 101 && !this.useHint) {
             // 游戏彩蛋
@@ -1113,6 +1119,9 @@ class Maze {
 
 // 重新开始游戏
 function reGenMaze() {
+    // 重置计时器
+    resetTimer();
+
     // 重新生成迷宫并移动小球
     maze = genMaze({
         width: +elMazeSize.value,
@@ -1125,6 +1134,9 @@ function reGenMaze() {
 function startGame() {
     // 开始移动小球
     maze.startMove();
+
+    // 开始计时
+    startTimer();
 
     // 禁用开始按钮
     elStartGame.classList.add("disabled");
@@ -1211,6 +1223,9 @@ function genMaze(options) {
         options
     );
 
+    // 重置计时器
+    resetTimer();
+
     // 启用开始按钮
     elStartGame.classList.remove("disabled");
     elStartGame.classList.add("pulse");
@@ -1240,6 +1255,74 @@ var elMaze = document.querySelector("#maze-map"),
     elGameLevel = document.querySelector(".game-level"),
     elMazeSize = document.querySelector(".maze-size"),
     elGameHint = document.querySelector(".game-hint");
+
+var timerInterval = null;
+var timerStartTime = 0;
+var timerElapsed = 0;
+var isTimerRunning = false;
+
+var elTimerDisplay = document.getElementById("timer-display");
+var elBestTime = document.getElementById("best-time");
+
+function loadBestTime() {
+    var bestTime = localStorage.getItem("mazeBestTime");
+    if (bestTime) {
+        elBestTime.textContent = (bestTime / 1000).toFixed(1) + " 秒";
+    } else {
+        elBestTime.textContent = "--";
+    }
+    return bestTime ? parseFloat(bestTime) : null;
+}
+
+function saveBestTime(time) {
+    localStorage.setItem("mazeBestTime", time.toString());
+    elBestTime.textContent = (time / 1000).toFixed(1) + " 秒";
+}
+
+function startTimer() {
+    if (isTimerRunning) return;
+    isTimerRunning = true;
+    timerStartTime = Date.now();
+    timerInterval = setInterval(updateTimerDisplay, 100);
+}
+
+function stopTimer() {
+    if (!isTimerRunning) return;
+    isTimerRunning = false;
+    clearInterval(timerInterval);
+    timerElapsed = Date.now() - timerStartTime;
+    return timerElapsed;
+}
+
+function updateTimerDisplay() {
+    var elapsed = Date.now() - timerStartTime;
+    elTimerDisplay.textContent = (elapsed / 1000).toFixed(1) + " 秒";
+}
+
+function resetTimer() {
+    isTimerRunning = false;
+    clearInterval(timerInterval);
+    timerStartTime = 0;
+    timerElapsed = 0;
+    elTimerDisplay.textContent = "0.0 秒";
+}
+
+function checkNewRecord(elapsed) {
+    var bestTime = loadBestTime();
+    if (bestTime === null || elapsed < bestTime) {
+        saveBestTime(elapsed);
+        M.toast({
+            html: `<span class="yellow-text text-accent-2">
+                     🏆 新纪录！用时 ${(elapsed / 1000).toFixed(1)} 秒！
+                   </span>`,
+            displayLength: 4000,
+        });
+        return true;
+    }
+    return false;
+}
+
+loadBestTime();
 
 var maze = genMaze();
 

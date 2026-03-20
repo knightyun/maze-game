@@ -76,6 +76,18 @@
         </div>
       </div>
     </div>
+    <!-- 计时面板 -->
+    <div class="timer-panel z-depth-3">
+      <div class="timer-title">游戏计时</div>
+      <div class="timer-current" id="timer-display">0.0 秒</div>
+      <div class="timer-record">
+        <span class="record-label">历史最快：</span>
+        <span class="record-value" id="best-time">--</span>
+      </div>
+      <button class="timer-reset btn waves-effect waves-light" onclick="resetTimer()">
+        重置计时
+      </button>
+    </div>
     <!-- 游戏提示 -->
     <div class="fixed-action-btn">
       <a class="game-hint btn-floating btn-large scale-transition
