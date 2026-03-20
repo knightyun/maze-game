@@ -974,6 +974,9 @@ class Maze {
         this.curKey = '';
         window.clearInterval(this.int);
 
+        // 停止计时器
+        stopTimer();
+
         // 信息提示
         if (this.w === 101 && !this.useHint) {
             // 游戏彩蛋
@@ -1113,6 +1116,9 @@ class Maze {
 
 // 重新开始游戏
 function reGenMaze() {
+    // 重置计时器
+    resetTimer();
+    
     // 重新生成迷宫并移动小球
     maze = genMaze({
         width: +elMazeSize.value,
@@ -1125,6 +1131,9 @@ function reGenMaze() {
 function startGame() {
     // 开始移动小球
     maze.startMove();
+    
+    // 启动计时器
+    startTimer();
 
     // 禁用开始按钮
     elStartGame.classList.add("disabled");
@@ -1267,3 +1276,173 @@ elGameLevel.addEventListener("change", function () {
 // 缩放迷宫地图以适应页面
 elMazeWrapper.style.width = maze.w * maze.step + "px";
 elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
+
+// ==================== 计时功能 ====================
+
+var timerInterval = null;
+var startTime = 0;
+var elapsedTime = 0;
+var isTimerRunning = false;
+var currentMazeConfig = '';
+
+var elTimerCurrent = document.querySelector("#timer-current");
+var elTimerBest = document.querySelector("#timer-best");
+
+// 获取localStorage键名（根据迷宫尺寸和难度）
+function getStorageKey() {
+    var size = elMazeSize ? elMazeSize.value : '31';
+    var level = elGameLevel ? elGameLevel.value : '0';
+    return 'maze_best_time_' + size + '_' + level;
+}
+
+// 格式化时间显示（保留1位小数）
+function formatTime(seconds) {
+    return seconds.toFixed(1);
+}
+
+// 加载历史最快时间
+function loadBestTime() {
+    var key = getStorageKey();
+    var bestTime = localStorage.getItem(key);
+    if (bestTime !== null) {
+        elTimerBest.textContent = formatTime(parseFloat(bestTime));
+    } else {
+        elTimerBest.textContent = '--';
+    }
+}
+
+// 保存最快时间到localStorage
+function saveBestTime(time) {
+    var key = getStorageKey();
+    var currentBest = localStorage.getItem(key);
+    
+    if (currentBest === null || time < parseFloat(currentBest)) {
+        localStorage.setItem(key, time.toString());
+        return true; // 新纪录
+    }
+    return false;
+}
+
+// 开始计时
+function startTimer() {
+    if (isTimerRunning) return;
+    
+    // 重置计时器状态
+    elapsedTime = 0;
+    startTime = Date.now();
+    isTimerRunning = true;
+    
+    // 更新当前迷宫配置
+    currentMazeConfig = getStorageKey();
+    
+    // 加载该配置的历史纪录
+    loadBestTime();
+    
+    // 启动定时器（每100ms更新一次，实现0.1秒精度）
+    timerInterval = setInterval(function() {
+        var now = Date.now();
+        elapsedTime = (now - startTime) / 1000;
+        elTimerCurrent.textContent = formatTime(elapsedTime);
+    }, 100);
+}
+
+// 停止计时
+function stopTimer() {
+    if (!isTimerRunning) return;
+    
+    isTimerRunning = false;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    
+    // 检查是否打破纪录
+    var isNewRecord = saveBestTime(elapsedTime);
+    
+    if (isNewRecord) {
+        // 更新显示
+        elTimerBest.textContent = formatTime(elapsedTime);
+        elTimerBest.classList.add('new-record');
+        
+        // 显示新纪录弹窗
+        showNewRecordModal(elapsedTime);
+        
+        // 3秒后移除动画效果
+        setTimeout(function() {
+            elTimerBest.classList.remove('new-record');
+        }, 3000);
+    }
+    
+    return elapsedTime;
+}
+
+// 重置计时器
+function resetTimer() {
+    // 停止当前计时
+    isTimerRunning = false;
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+    
+    // 重置显示
+    elapsedTime = 0;
+    elTimerCurrent.textContent = '0.0';
+    
+    // 重新加载历史纪录
+    loadBestTime();
+    
+    // 显示提示
+    M.toast({
+        html: '<span class="teal-text text-accent-2">计时器已重置</span>',
+        displayLength: 1500,
+    });
+}
+
+// 显示新纪录弹窗
+function showNewRecordModal(time) {
+    // 创建弹窗内容
+    var modalHtml = `
+        <div id="modal-new-record" class="modal new-record-modal">
+            <div class="modal-content center-align">
+                <h4>🎉 新纪录！🎉</h4>
+                <p class="flow-text">恭喜打破历史最快纪录！</p>
+                <p class="flow-text">用时：<strong>${formatTime(time)}</strong> 秒</p>
+                <p>✨🎊🎊✨</p>
+            </div>
+            <div class="modal-footer" style="background: transparent;">
+                <a href="#!" class="modal-close waves-effect waves-green btn-flat orange-text text-darken-3">
+                    太棒了！
+                </a>
+            </div>
+        </div>
+    `;
+    
+    // 如果弹窗已存在，先移除
+    var existingModal = document.querySelector('#modal-new-record');
+    if (existingModal) {
+        existingModal.remove();
+    }
+    
+    // 添加弹窗到页面
+    document.body.insertAdjacentHTML('beforeend', modalHtml);
+    
+    // 初始化并打开弹窗
+    var elem = document.querySelector('#modal-new-record');
+    var instance = M.Modal.init(elem, {
+        endingTop: '15%',
+        onCloseEnd: function() {
+            elem.remove();
+        }
+    });
+    instance.open();
+}
+
+// 页面加载时初始化
+loadBestTime();
+
+// 监听迷宫配置变化，更新历史纪录显示
+if (elMazeSize) {
+    elMazeSize.addEventListener('change', loadBestTime);
+}
+if (elGameLevel) {
+    elGameLevel.addEventListener('change', loadBestTime);
+}
