@@ -41,6 +41,11 @@ class Maze {
         this.curKey = ''; // 当前按键控制的方向 'up' | 'left' | 'right' | 'down'
         this.int = null; // 按键后触发的 setInterval 的返回值
 
+        this.steps = 0; // 当前步数
+        this.lastBallX = 0; // 上一次小球x坐标（用于判断是否有效移动）
+        this.lastBallY = 0; // 上一次小球y坐标
+        this.gameWon = false; // 游戏是否已通关
+
         // 游戏难度等级：简单 -> 困难 -> 复杂
         //   0 - 简单：随机返回一个候选方向；
         //   1 - 复杂：随机返回两个候选方向；（难度最大）
@@ -127,6 +132,13 @@ class Maze {
 
         // 画小球
         this.drawBall(elBall, ballDia);
+
+        // 初始化步数
+        this.steps = 0;
+        this.gameWon = false;
+        this.lastBallX = this.ballX;
+        this.lastBallY = this.ballY;
+        updateStepDisplay(this.getDifficultyKey());
     }
 
     /**
@@ -784,9 +796,24 @@ class Maze {
         // 把小球变换后的坐标限制在路内（防止穿墙）
         var validPos = this.getBallValidPosition(bx, by);
 
+        // 判断是否为有效移动（坐标发生变化且游戏未通关）
+        var moved = validPos.x !== this.ballX || validPos.y !== this.ballY;
+
         // 保存变换后的坐标
         this.ballX = validPos.x;
         this.ballY = validPos.y;
+
+        // 有效移动时增加步数
+        if (moved && !this.gameWon) {
+            var gridMoved = Math.abs(this.ballX - this.lastBallX) >= this.step ||
+                           Math.abs(this.ballY - this.lastBallY) >= this.step;
+            if (gridMoved) {
+                this.steps++;
+                this.lastBallX = this.ballX;
+                this.lastBallY = this.ballY;
+                document.getElementById('current-steps').textContent = this.steps;
+            }
+        }
 
         // 判断是否到达出口
         if (
@@ -962,21 +989,51 @@ class Maze {
     }
 
     /**
+     * 获取当前难度的存储key
+     *
+     * @returns {string} - 难度key，格式如 "maze_31_0"
+     * @memberof Maze
+     */
+    getDifficultyKey() {
+        return 'maze_' + this.w + '_' + this.gameLevel;
+    }
+
+    /**
      * 小球到达出口后的操作
      *
      * @memberof Maze
      */
     arriveExit() {
-        // 停止控制小球
+        this.gameWon = true;
+
+        var key = this.getDifficultyKey();
+        var minSteps = localStorage.getItem(key);
+        var isNewRecord = false;
+
+        if (minSteps === null || this.steps < parseInt(minSteps)) {
+            localStorage.setItem(key, this.steps);
+            minSteps = this.steps;
+            isNewRecord = true;
+        }
+
+        document.getElementById('min-steps').textContent = minSteps;
+
         window.removeEventListener('keydown', this.keyDownHandler);
         window.removeEventListener('keyup', this.keyUpHandler);
         window.removeEventListener('devicemotion', this.motionHandler);
         this.curKey = '';
         window.clearInterval(this.int);
 
-        // 信息提示
+        if (isNewRecord) {
+            M.toast({
+                html: `<span class="orange-text text-accent-4">
+                        🎉🎉新纪录！${this.steps}步！🎉🎉
+                       </span>`,
+                displayLength: 3000,
+            });
+        }
+
         if (this.w === 101 && !this.useHint) {
-            // 游戏彩蛋
             var elModalTrigger = document.querySelector(".modal-trigger"),
                 elModalClose = document.querySelector(".modal-close");
 
@@ -993,7 +1050,6 @@ class Maze {
                 $(".fireworks").html("");
             });
         } else {
-            // 正常提示
             M.toast({
                 html: `<span class="orange-text text-accent-4">
                         ✨✨恭喜抵达出口🎉🎉请重新开始游戏
@@ -1267,3 +1323,9 @@ elGameLevel.addEventListener("change", function () {
 // 缩放迷宫地图以适应页面
 elMazeWrapper.style.width = maze.w * maze.step + "px";
 elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
+
+function updateStepDisplay(difficultyKey) {
+    document.getElementById('current-steps').textContent = '0';
+    var minSteps = localStorage.getItem(difficultyKey);
+    document.getElementById('min-steps').textContent = minSteps !== null ? minSteps : '-';
+}

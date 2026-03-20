@@ -24,3 +24,77 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+.step-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    padding: 20px 16px;
+    z-index: 100;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.step-panel-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #009688;
+    text-align: center;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #e0f2f1;
+}
+
+.step-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.step-item:last-child {
+    margin-bottom: 0;
+}
+
+.step-label {
+    font-size: 14px;
+    color: #666;
+}
+
+.step-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: #009688;
+    margin-left: 4px;
+}
+
+.step-unit {
+    font-size: 12px;
+    color: #999;
+    margin-left: 2px;
+}
+
+@media (max-width: 768px) {
+    .step-panel {
+        right: 10px;
+        width: 140px;
+        padding: 14px 12px;
+    }
+
+    .step-panel-title {
+        font-size: 14px;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+    }
+
+    .step-label {
+        font-size: 12px;
+    }
+
+    .step-value {
+        font-size: 16px;
+    }
+}
