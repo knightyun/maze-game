@@ -41,6 +41,12 @@ class Maze {
         this.curKey = ''; // 当前按键控制的方向 'up' | 'left' | 'right' | 'down'
         this.int = null; // 按键后触发的 setInterval 的返回值
 
+        // 步数统计相关
+        this.currentStep = 0; // 当前步数
+        this.isGameStarted = false; // 游戏是否已开始（用于控制步数统计）
+        this.lastGridX = null; // 上一次的格子X坐标
+        this.lastGridY = null; // 上一次的格子Y坐标
+
         // 游戏难度等级：简单 -> 困难 -> 复杂
         //   0 - 简单：随机返回一个候选方向；
         //   1 - 复杂：随机返回两个候选方向；（难度最大）
@@ -127,6 +133,134 @@ class Maze {
 
         // 画小球
         this.drawBall(elBall, ballDia);
+
+        // 初始化步数统计
+        this.initStepCount();
+    }
+
+    /**
+     * 初始化步数统计
+     *
+     * @memberof Maze
+     */
+    initStepCount() {
+        // 重置步数
+        this.currentStep = 0;
+        this.isGameStarted = false;
+        this.lastGridX = null;
+        this.lastGridY = null;
+
+        // 更新显示
+        this.updateStepDisplay();
+
+        // 加载历史最少步数
+        this.loadBestStep();
+    }
+
+    /**
+     * 更新步数显示
+     *
+     * @memberof Maze
+     */
+    updateStepDisplay() {
+        const currentStepEl = document.getElementById('currentStep');
+        if (currentStepEl) {
+            currentStepEl.textContent = this.currentStep;
+        }
+    }
+
+    /**
+     * 更新历史最少步数
+     *
+     * @memberof Maze
+     */
+    updateBestStep() {
+        const key = this.getDifficultyKey();
+        const bestStep = localStorage.getItem(key);
+
+        if (!bestStep || this.currentStep < parseInt(bestStep)) {
+            // 打破纪录
+            localStorage.setItem(key, this.currentStep.toString());
+            this.loadBestStep(); // 更新显示
+
+            // 弹窗提示打破纪录
+            if (bestStep) {
+                M.toast({
+                    html: `<span class="orange-text text-accent-4">
+                            🎉🎉恭喜打破纪录！新纪录：${this.currentStep}步（原纪录：${bestStep}步）
+                           </span>`,
+                    displayLength: 4000,
+                });
+            } else {
+                M.toast({
+                    html: `<span class="teal-text text-accent-4">
+                            🎊首次通关！当前步数：${this.currentStep}步
+                           </span>`,
+                    displayLength: 3000,
+                });
+            }
+        } else {
+            // 没有打破纪录
+            M.toast({
+                html: `<span class="blue-text text-accent-4">
+                        通关成功！当前步数：${this.currentStep}步，历史最少：${bestStep}步
+                       </span>`,
+                displayLength: 3000,
+            });
+        }
+    }
+
+    /**
+     * 获取当前难度标识（用于localStorage存储）
+     *
+     * @returns {string} 难度标识，如 "31x31-level0"
+     * @memberof Maze
+     */
+    getDifficultyKey() {
+        return `${this.w}x${this.h}-level${this.gameLevel}`;
+    }
+
+    /**
+     * 加载历史最少步数
+     *
+     * @memberof Maze
+     */
+    loadBestStep() {
+        const bestStepEl = document.getElementById('bestStep');
+        const key = this.getDifficultyKey();
+        const bestStep = localStorage.getItem(key);
+
+        if (bestStepEl) {
+            bestStepEl.textContent = bestStep || '--';
+        }
+    }
+
+    /**
+     * 检查并更新步数
+     *
+     * @memberof Maze
+     */
+    checkAndUpdateStep() {
+        if (!this.isGameStarted) return;
+
+        // 计算当前所在格子
+        const currentGridX = Math.floor(this.ballX / this.step);
+        const currentGridY = Math.floor(this.ballY / this.step);
+
+        // 初始化上一次位置
+        if (this.lastGridX === null || this.lastGridY === null) {
+            this.lastGridX = currentGridX;
+            this.lastGridY = currentGridY;
+            return;
+        }
+
+        // 判断是否移动到了新格子（有效移动）
+        if (currentGridX !== this.lastGridX || currentGridY !== this.lastGridY) {
+            this.currentStep++;
+            this.updateStepDisplay();
+            this.lastGridX = currentGridX;
+            this.lastGridY = currentGridY;
+        }
     }
 
     /**
@@ -798,6 +932,9 @@ class Maze {
         // 移动小球
         elBall.style.left = this.ballX + "px";
         elBall.style.top = this.ballY + "px";
+
+        // 检查并更新步数
+        this.checkAndUpdateStep();
     }
 
     /**
@@ -953,6 +1090,13 @@ class Maze {
      * @memberof Maze
      */
     startMove() {
+        // 标记游戏已开始，开始统计步数
+        this.isGameStarted = true;
+
+        // 初始化上一次位置
+        this.lastGridX = Math.floor(this.ballX / this.step);
+        this.lastGridY = Math.floor(this.ballY / this.step);
+
         // 监控键盘移动事件
         window.addEventListener('keydown', this.keyDownHandler);
         window.addEventListener('keyup', this.keyUpHandler);
@@ -967,12 +1111,16 @@ class Maze {
      * @memberof Maze
      */
     arriveExit() {
-        // 停止控制小球
+        // 停止控制小球和步数统计
+        this.isGameStarted = false;
         window.removeEventListener('keydown', this.keyDownHandler);
         window.removeEventListener('keyup', this.keyUpHandler);
         window.removeEventListener('devicemotion', this.motionHandler);
         this.curKey = '';
         window.clearInterval(this.int);
+
+        // 更新历史最少步数
+        this.updateBestStep();
 
         // 信息提示
         if (this.w === 101 && !this.useHint) {
