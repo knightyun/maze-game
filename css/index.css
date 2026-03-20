@@ -24,3 +24,55 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+/* 步数统计面板样式 */
+.step-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+    padding: 16px;
+    z-index: 1000;
+}
+
+.step-title {
+    font-size: 16px;
+    font-weight: bold;
+    color: #333;
+    text-align: center;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid #eee;
+}
+
+.step-content {
+    font-size: 14px;
+    color: #666;
+}
+
+.current-step, .best-step {
+    margin: 8px 0;
+    line-height: 1.5;
+}
+
+.current-step span, .best-step span {
+    color: #26a69a;
+    font-weight: bold;
+    font-size: 16px;
+}
+
+/* 响应式适配 */
+@media (max-width: 992px) {
+    .step-panel {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        margin: 20px auto;
+        width: 200px;
+    }
+}
