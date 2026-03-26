@@ -974,6 +974,10 @@ class Maze {
         this.curKey = '';
         window.clearInterval(this.int);
 
+        // 停止计时器并检查记录
+        stopTimer();
+        checkRecord();
+
         // 信息提示
         if (this.w === 101 && !this.useHint) {
             // 游戏彩蛋
@@ -1126,6 +1130,10 @@ function startGame() {
     // 开始移动小球
     maze.startMove();
 
+    // 启动计时器
+    resetTimer();
+    startTimer();
+
     // 禁用开始按钮
     elStartGame.classList.add("disabled");
     elStartGame.classList.remove("pulse");
@@ -1267,3 +1275,98 @@ elGameLevel.addEventListener("change", function () {
 // 缩放迷宫地图以适应页面
 elMazeWrapper.style.width = maze.w * maze.step + "px";
 elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
+
+// ========== 计时器功能 ==========
+var timerInterval = null;
+var startTime = 0;
+var elapsedTime = 0;
+var isTimerRunning = false;
+
+var elTimerDisplay = document.getElementById("timer-display");
+var elBestTime = document.getElementById("best-time");
+
+var STORAGE_KEY = "maze_best_time";
+
+function loadBestTime() {
+    var bestTime = localStorage.getItem(STORAGE_KEY);
+    if (bestTime !== null) {
+        elBestTime.textContent = parseFloat(bestTime).toFixed(1) + "秒";
+    } else {
+        elBestTime.textContent = "暂无记录";
+    }
+    return bestTime;
+}
+
+function saveBestTime(time) {
+    localStorage.setItem(STORAGE_KEY, time.toString());
+    elBestTime.textContent = time.toFixed(1) + "秒";
+}
+
+function startTimer() {
+    if (isTimerRunning) return;
+    isTimerRunning = true;
+    startTime = Date.now() - elapsedTime;
+    timerInterval = setInterval(updateTimer, 100);
+}
+
+function stopTimer() {
+    if (!isTimerRunning) return;
+    isTimerRunning = false;
+    clearInterval(timerInterval);
+}
+
+function updateTimer() {
+    elapsedTime = Date.now() - startTime;
+    elTimerDisplay.textContent = (elapsedTime / 1000).toFixed(1) + "秒";
+}
+
+function resetTimer() {
+    stopTimer();
+    elapsedTime = 0;
+    elTimerDisplay.textContent = "0.0秒";
+    
+    // 重置小球速度
+    maze.ballSpeedX = 0;
+    maze.ballSpeedY = 0;
+    maze.time = null;
+    maze.curKey = '';
+    window.clearInterval(maze.int);
+    
+    // 重置小球到起点
+    maze.ballX = maze.entrance.x * maze.step;
+    maze.ballY = maze.entrance.y * maze.step;
+    maze.elBall.style.left = maze.ballX + "px";
+    maze.elBall.style.top = maze.ballY + "px";
+    
+    // 移除移动事件监听
+    window.removeEventListener('keydown', maze.keyDownHandler);
+    window.removeEventListener('keyup', maze.keyUpHandler);
+    window.removeEventListener('devicemotion', maze.motionHandler);
+    
+    // 重新启用开始按钮
+    elStartGame.classList.remove("disabled");
+    elStartGame.classList.add("pulse");
+    
+    // 隐藏提示按钮
+    elGameHint.classList.remove("scale-in");
+    elGameHint.classList.add("scale-out");
+}
+
+function checkRecord() {
+    var currentTime = elapsedTime / 1000;
+    var bestTime = localStorage.getItem(STORAGE_KEY);
+    
+    if (bestTime === null || currentTime < parseFloat(bestTime)) {
+        saveBestTime(currentTime);
+        M.toast({
+            html: `<span class="yellow-text text-darken-2">
+                     🏆 新纪录！用时 ${currentTime.toFixed(1)} 秒！
+                   </span>`,
+            displayLength: 4000,
+        });
+        return true;
+    }
+    return false;
+}
+
+loadBestTime();

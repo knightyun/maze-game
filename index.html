@@ -82,8 +82,24 @@
       waves-effect waves-light z-depth-3 teal lighten-1 scale-out"
       onclick="drawHintPath()">提示</a>
     </div>
-    <!-- 彩蛋 -->
-    <div class="row">
+  <!-- 右侧计时面板 -->
+  <div class="timer-panel">
+    <h5 class="timer-title">游戏计时</h5>
+    <div class="timer-current">
+      <span class="timer-label">当前用时</span>
+      <span class="timer-value" id="timer-display">0.0秒</span>
+    </div>
+    <div class="timer-record">
+      <span class="timer-label">历史最快</span>
+      <span class="timer-best" id="best-time">暂无记录</span>
+    </div>
+    <button class="timer-reset btn waves-effect waves-light" onclick="resetTimer()">
+      重置计时
+    </button>
+  </div>
+
+  <!-- 彩蛋 -->
+  <div class="row">
       <a class="waves-effect waves-light btn modal-trigger"
       href="#modal-surprise">Modal</a>
       <div id="modal-surprise" class="modal">
