@@ -973,6 +973,9 @@ class Maze {
         window.removeEventListener('devicemotion', this.motionHandler);
         this.curKey = '';
         window.clearInterval(this.int);
+        
+        // 停止计时
+        stopTimer();
 
         // 信息提示
         if (this.w === 101 && !this.useHint) {
@@ -994,12 +997,14 @@ class Maze {
             });
         } else {
             // 正常提示
-            M.toast({
-                html: `<span class="orange-text text-accent-4">
-                        ✨✨恭喜抵达出口🎉🎉请重新开始游戏
-                       </span>`,
-                displayLength: 3000,
-            });
+            if (typeof M !== 'undefined' && M.toast) {
+                M.toast({
+                    html: `<span class="orange-text text-accent-4">
+                            ✨✨恭喜抵达出口🎉🎉请重新开始游戏
+                           </span>`,
+                    displayLength: 3000,
+                });
+            }
         }
     }
 
@@ -1113,6 +1118,8 @@ class Maze {
 
 // 重新开始游戏
 function reGenMaze() {
+    if (!elMazeSize || !elGameLevel) return;
+    
     // 重新生成迷宫并移动小球
     maze = genMaze({
         width: +elMazeSize.value,
@@ -1123,12 +1130,17 @@ function reGenMaze() {
 
 // 开始游戏
 function startGame() {
+    if (!maze || !elStartGame) return;
+    
     // 开始移动小球
     maze.startMove();
 
     // 禁用开始按钮
     elStartGame.classList.add("disabled");
     elStartGame.classList.remove("pulse");
+    
+    // 启动计时
+    startTimer();
 
     // 判断设备是否支持重力传感器
     var accelerometer = null;
@@ -1160,37 +1172,39 @@ function startGame() {
         }
     }
 
-    if (typeof DeviceMotionEvent === "undefined") {
-        M.toast({
-            html: `<span class="red-text">
-                     该浏览器不支持重力感应器！<br>
-                     <span class="red-text text-lighten-3">
-                       请使用方向键移动小球
-                     </span>
-                   </span>
-                   `,
-            displayLength: 2000,
-        });
-    } else {
-        if (detectError) {
+    if (typeof M !== 'undefined' && M.toast) {
+        if (typeof DeviceMotionEvent === "undefined") {
             M.toast({
-                html: `<span class="teal-text text-accent-2">
-                         游戏开始！<br>
-                         当前设备可能<span class="red-text text-lighten-3"
-                         >不支持</span>重力感应器或<span class="red-text text-lighten-3"
-                         >检测失败</span>，<br>
-                         请尝试晃动手机，或者使用方向键移动小球<br>
-                       </span>`,
-                displayLength: 5000,
-            });
-        } else {
-            M.toast({
-                html: `<span class="teal-text text-accent-2">
-                         游戏开始！<br>
-                         请晃动手机，或使用方向键移动小球
-                       </span>`,
+                html: `<span class="red-text">
+                         该浏览器不支持重力感应器！<br>
+                         <span class="red-text text-lighten-3">
+                           请使用方向键移动小球
+                         </span>
+                       </span>
+                       `,
                 displayLength: 2000,
             });
+        } else {
+            if (detectError) {
+                M.toast({
+                    html: `<span class="teal-text text-accent-2">
+                             游戏开始！<br>
+                             当前设备可能<span class="red-text text-lighten-3"
+                             >不支持</span>重力感应器或<span class="red-text text-lighten-3"
+                             >检测失败</span>，<br>
+                             请尝试晃动手机，或者使用方向键移动小球<br>
+                           </span>`,
+                    displayLength: 5000,
+                });
+            } else {
+                M.toast({
+                    html: `<span class="teal-text text-accent-2">
+                             游戏开始！<br>
+                             请晃动手机，或使用方向键移动小球
+                           </span>`,
+                    displayLength: 2000,
+                });
+            }
         }
     }
 
@@ -1203,6 +1217,9 @@ function startGame() {
 
 // 生成迷宫
 function genMaze(options) {
+    // 确保DOM元素已加载
+    if (!elMaze || !elBall || !elStartGame || !elGameHint) return null;
+    
     var _options = Object.assign(
         {
             elMaze: elMaze,
@@ -1218,12 +1235,17 @@ function genMaze(options) {
     // 隐藏提示按钮
     elGameHint.classList.remove("scale-in");
     elGameHint.classList.add("scale-out");
+    
+    // 重置计时
+    resetTimer();
 
     return new Maze(_options);
 }
 
 // 点击提示后绘制迷宫的解
 function drawHintPath() {
+    if (!maze || !elGameHint) return;
+    
     // 隐藏提示按钮
     elGameHint.classList.remove("scale-in");
     elGameHint.classList.add("scale-out");
@@ -1232,7 +1254,22 @@ function drawHintPath() {
     maze.drawCorrectPath(maze.exit.x, maze.exit.y);
 }
 
-var elMaze = document.querySelector("#maze-map"),
+// DOM元素引用
+var elMaze, elBall, elMazeWrapper, elControl, elStartGame, elGameLevel, elMazeSize, elGameHint;
+var maze;
+
+// ==================== 计时功能 ====================
+var timerInterval = null;
+var startTime = null;
+var elapsedTime = 0;
+var isTimerRunning = false;
+var BEST_TIME_KEY = 'maze_game_best_time';
+var elCurrentTime, elBestValue;
+
+// 页面加载完成后初始化
+document.addEventListener('DOMContentLoaded', function() {
+    // 获取DOM元素
+    elMaze = document.querySelector("#maze-map"),
     elBall = document.querySelector("#maze-ball"),
     elMazeWrapper = document.querySelector(".maze"),
     elControl = document.querySelector(".control"),
@@ -1240,30 +1277,163 @@ var elMaze = document.querySelector("#maze-map"),
     elGameLevel = document.querySelector(".game-level"),
     elMazeSize = document.querySelector(".maze-size"),
     elGameHint = document.querySelector(".game-hint");
+    
+    // 计时面板元素
+    elCurrentTime = document.querySelector('.current-time');
+    elBestValue = document.querySelector('.best-value');
+    
+    // 初始化迷宫
+    maze = genMaze();
 
-var maze = genMaze();
+    // 监听地图尺寸调整
+    elMazeSize.addEventListener("change", function () {
+        maze = genMaze({
+            width: +this.value,
+            height: +this.value,
+            gameLevel: +elGameLevel.value,
+        });
 
-// 监听地图尺寸调整
-elMazeSize.addEventListener("change", function () {
-    maze = genMaze({
-        width: +this.value,
-        height: +this.value,
-        gameLevel: +elGameLevel.value,
+        elMazeWrapper.style.width = maze.w * maze.step + "px";
+        elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
     });
 
+    // 监听游戏难度调整
+    elGameLevel.addEventListener("change", function () {
+        maze = genMaze({
+            width: +elMazeSize.value,
+            height: +elMazeSize.value,
+            gameLevel: +this.value,
+        });
+    });
+
+    // 缩放迷宫地图以适应页面
     elMazeWrapper.style.width = maze.w * maze.step + "px";
     elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
+    
+    // 页面加载时读取历史记录
+    loadBestTime();
 });
 
-// 监听游戏难度调整
-elGameLevel.addEventListener("change", function () {
-    maze = genMaze({
-        width: +elMazeSize.value,
-        height: +elMazeSize.value,
-        gameLevel: +this.value,
-    });
-});
+/**
+ * 开始计时
+ */
+function startTimer() {
+    if (isTimerRunning) return;
+    
+    isTimerRunning = true;
+    startTime = Date.now() - elapsedTime;
+    
+    timerInterval = setInterval(function() {
+        elapsedTime = Date.now() - startTime;
+        updateTimerDisplay();
+    }, 100); // 每100ms更新一次，实现0.1秒精度
+}
 
-// 缩放迷宫地图以适应页面
-elMazeWrapper.style.width = maze.w * maze.step + "px";
-elMazeWrapper.style.zoom = elControl.clientWidth / (maze.w * maze.step);
+/**
+ * 停止计时
+ */
+function stopTimer() {
+    if (!isTimerRunning) return;
+    
+    isTimerRunning = false;
+    clearInterval(timerInterval);
+    timerInterval = null;
+    
+    // 检查是否打破纪录
+    checkBestTime();
+}
+
+/**
+ * 重置游戏（计时+小球位置），使用户可以重新挑战当前迷宫
+ */
+function resetTimer() {
+    // 停止计时器
+    isTimerRunning = false;
+    if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+    }
+    elapsedTime = 0;
+    startTime = null;
+    updateTimerDisplay();
+    
+    // 重置小球到入口位置并重新开始游戏
+    if (maze) {
+        // 先移除旧的事件监听
+        window.removeEventListener('keydown', maze.keyDownHandler);
+        window.removeEventListener('keyup', maze.keyUpHandler);
+        window.removeEventListener('devicemotion', maze.motionHandler);
+        maze.curKey = '';
+        window.clearInterval(maze.int);
+        
+        // 重绘小球到入口
+        maze.drawBall(maze.elBall, maze.ballDia);
+        
+        // 重新启用开始按钮
+        if (elStartGame) {
+            elStartGame.classList.remove("disabled");
+            elStartGame.classList.add("pulse");
+        }
+        
+        // 隐藏提示按钮
+        if (elGameHint) {
+            elGameHint.classList.remove("scale-in");
+            elGameHint.classList.add("scale-out");
+        }
+    }
+}
+
+/**
+ * 更新计时器显示
+ */
+function updateTimerDisplay() {
+    if (!elCurrentTime) return;
+    var timeInSeconds = (elapsedTime / 1000).toFixed(1);
+    elCurrentTime.textContent = timeInSeconds + '秒';
+}
+
+/**
+ * 加载历史最佳时间
+ */
+function loadBestTime() {
+    if (!elBestValue) return;
+    var bestTime = localStorage.getItem(BEST_TIME_KEY);
+    if (bestTime) {
+        elBestValue.textContent = parseFloat(bestTime).toFixed(1) + '秒';
+    } else {
+        elBestValue.textContent = '--';
+    }
+}
+
+/**
+ * 检查并更新最佳时间
+ */
+function checkBestTime() {
+    if (!elBestValue) return;
+    var currentTime = elapsedTime / 1000;
+    var bestTime = localStorage.getItem(BEST_TIME_KEY);
+    
+    if (!bestTime || currentTime < parseFloat(bestTime)) {
+        // 打破纪录
+        localStorage.setItem(BEST_TIME_KEY, currentTime.toString());
+        elBestValue.textContent = currentTime.toFixed(1) + '秒';
+        
+        // 弹窗提示
+        if (typeof M !== 'undefined' && M.toast) {
+            M.toast({
+                html: `<span class="orange-text text-accent-4">
+                        🎉🎉恭喜打破纪录！新纪录：${currentTime.toFixed(1)}秒
+                       </span>`,
+                displayLength: 3000,
+            });
+        }
+    }
+}
+
+/**
+ * 获取当前计时状态
+ * @returns {boolean}
+ */
+function isGameTiming() {
+    return isTimerRunning;
+}

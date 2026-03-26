@@ -24,3 +24,64 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+/* 计时面板样式 */
+.timer-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    padding: 20px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+}
+
+.timer-panel h5 {
+    margin: 0 0 15px 0;
+    font-weight: 600;
+}
+
+.current-time {
+    font-size: 32px;
+    font-weight: bold;
+    color: #ff6b35;
+    margin-bottom: 15px;
+    line-height: 1.2;
+}
+
+.best-time {
+    margin-bottom: 20px;
+    padding: 10px;
+    background: #e0f2f1;
+    border-radius: 8px;
+}
+
+.best-label {
+    font-size: 14px;
+    color: #00796b;
+}
+
+.best-value {
+    font-size: 18px;
+    font-weight: bold;
+    color: #00796b;
+}
+
+.reset-timer {
+    width: 100%;
+    border-radius: 8px;
+}
+
+/* 响应式适配 */
+@media (max-width: 1200px) {
+    .timer-panel {
+        position: static;
+        transform: none;
+        width: 100%;
+        max-width: 300px;
+        margin: 20px auto;
+    }
+}
