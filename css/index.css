@@ -24,3 +24,109 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+/* 计时面板样式 */
+.timer-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    background: linear-gradient(135deg, #ffffff 0%, #f5f5f5 100%);
+    border-radius: 16px;
+    padding: 20px 15px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    text-align: center;
+    border: 1px solid rgba(0, 150, 136, 0.1);
+}
+
+.timer-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    color: #00796b;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.timer-current {
+    margin: 15px 0;
+}
+
+#current-time {
+    font-size: 42px;
+    font-weight: 700;
+    color: #009688;
+    line-height: 1;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.timer-unit {
+    font-size: 16px;
+    color: #757575;
+    margin-left: 2px;
+}
+
+.timer-best {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+    padding: 10px 8px;
+    border-radius: 10px;
+    margin: 15px 0;
+    font-size: 13px;
+    color: #f57c00;
+    border: 1px solid rgba(245, 124, 0, 0.2);
+}
+
+.best-time-value {
+    font-weight: 700;
+    color: #e65100;
+    font-size: 14px;
+}
+
+.timer-reset-btn {
+    width: 100%;
+    margin-top: 10px;
+    font-size: 12px;
+    padding: 0 10px;
+    height: 32px;
+    line-height: 32px;
+    border-radius: 8px;
+}
+
+.timer-reset-btn i {
+    font-size: 14px;
+    margin-right: 3px;
+    vertical-align: middle;
+}
+
+/* 响应式：小屏幕隐藏计时面板 */
+@media screen and (max-width: 768px) {
+    .timer-panel {
+        display: none;
+    }
+}
+
+/* 打破纪录弹窗样式 */
+#new-record-modal {
+    max-width: 400px;
+    max-height: 350px;
+}
+
+#new-record-modal .modal-content {
+    padding: 30px;
+}
+
+#new-record-modal h2 {
+    font-size: 48px;
+    margin: 20px 0;
+    font-weight: 700;
+}

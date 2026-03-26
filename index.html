@@ -9,6 +9,7 @@
   <link rel="shortcut icon" href="./img/favicon.svg" type="image/x-icon">
   <!-- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css"> -->
   <link rel="stylesheet" href="./css/materialize.min.css">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
   <link rel="stylesheet" href="./css/index.css">
 </head>
 
@@ -81,6 +82,39 @@
       <a class="game-hint btn-floating btn-large scale-transition
       waves-effect waves-light z-depth-3 teal lighten-1 scale-out"
       onclick="drawHintPath()">提示</a>
+    </div>
+
+    <!-- 计时面板 -->
+    <div id="timer-panel" class="timer-panel z-depth-3">
+      <div class="timer-header">
+        <i class="material-icons tiny">timer</i>
+        <span>游戏计时</span>
+      </div>
+      <div class="timer-current">
+        <span id="current-time">0.0</span>
+        <span class="timer-unit">秒</span>
+      </div>
+      <div class="timer-best">
+        <i class="material-icons tiny">emoji_events</i>
+        <span>历史最快: </span>
+        <span id="best-time" class="best-time-value">--</span>
+      </div>
+      <button id="reset-timer-btn" class="btn waves-effect waves-light teal lighten-2 timer-reset-btn" onclick="resetTimer()">
+        <i class="material-icons tiny">refresh</i> 重置
+      </button>
+    </div>
+
+    <!-- 打破纪录弹窗 -->
+    <div id="new-record-modal" class="modal">
+      <div class="modal-content center-align">
+        <h4 class="orange-text text-accent-4">🎉 恭喜打破纪录！</h4>
+        <p class="grey-text text-darken-2">你的通关时间</p>
+        <h2 id="new-record-time" class="teal-text">0.0秒</h2>
+        <p class="grey-text text-darken-1">创造了新的历史最快纪录！</p>
+      </div>
+      <div class="modal-footer">
+        <a href="#!" class="modal-close waves-effect waves-green btn-flat">太棒了！</a>
+      </div>
     </div>
     <!-- 彩蛋 -->
     <div class="row">
