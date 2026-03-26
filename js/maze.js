@@ -974,6 +974,10 @@ class Maze {
         this.curKey = '';
         window.clearInterval(this.int);
 
+        // 停止计时并检查纪录
+        var finalTime = stopTimer();
+        var isNewRecord = checkAndUpdateRecord(finalTime);
+
         // 信息提示
         if (this.w === 101 && !this.useHint) {
             // 游戏彩蛋
@@ -994,11 +998,17 @@ class Maze {
             });
         } else {
             // 正常提示
+            var toastMessage = isNewRecord 
+                ? `<span class="orange-text text-accent-4">
+                    🎉🎉新纪录！${finalTime.toFixed(1)}秒🎉🎉<br>恭喜通关！
+                   </span>`
+                : `<span class="orange-text text-accent-4">
+                    ✨✨恭喜抵达出口🎉🎉<br>用时: ${finalTime.toFixed(1)}秒
+                   </span>`;
+            
             M.toast({
-                html: `<span class="orange-text text-accent-4">
-                        ✨✨恭喜抵达出口🎉🎉请重新开始游戏
-                       </span>`,
-                displayLength: 3000,
+                html: toastMessage,
+                displayLength: 4000,
             });
         }
     }
@@ -1113,16 +1123,30 @@ class Maze {
 
 // 重新开始游戏
 function reGenMaze() {
+    // 停止计时器
+    stopTimer();
+    elapsedTime = 0;
+    elCurrentTime.textContent = '0.0';
+    
     // 重新生成迷宫并移动小球
     maze = genMaze({
         width: +elMazeSize.value,
         height: +elMazeSize.value,
         gameLevel: +elGameLevel.value,
     });
+    
+    M.toast({
+        html: '<span class="teal-text text-accent-2">迷宫已重新生成！</span>',
+        displayLength: 2000,
+    });
 }
 
 // 开始游戏
 function startGame() {
+    // 重置并启动计时器
+    resetTimer();
+    startTimer();
+    
     // 开始移动小球
     maze.startMove();
 
@@ -1239,12 +1263,143 @@ var elMaze = document.querySelector("#maze-map"),
     elStartGame = document.querySelector(".start-game"),
     elGameLevel = document.querySelector(".game-level"),
     elMazeSize = document.querySelector(".maze-size"),
-    elGameHint = document.querySelector(".game-hint");
+    elGameHint = document.querySelector(".game-hint"),
+    elCurrentTime = document.querySelector("#current-time"),
+    elBestTime = document.querySelector("#best-time"),
+    elNewRecordTime = document.querySelector("#new-record-time");
 
 var maze = genMaze();
 
+// ==================== 计时功能 ====================
+
+var timerInterval = null;
+var startTime = null;
+var elapsedTime = 0;
+var isTimerRunning = false;
+var bestTimeKey = 'mazeGameBestTime';
+
+// 加载历史最快纪录
+function loadBestTime() {
+    var bestTime = localStorage.getItem(bestTimeKey);
+    if (bestTime !== null) {
+        elBestTime.textContent = parseFloat(bestTime).toFixed(1) + '秒';
+    } else {
+        elBestTime.textContent = '--';
+    }
+}
+
+// 保存历史最快纪录
+function saveBestTime(time) {
+    var currentBest = localStorage.getItem(bestTimeKey);
+    if (currentBest === null || time < parseFloat(currentBest)) {
+        localStorage.setItem(bestTimeKey, time.toFixed(1));
+        return true;
+    }
+    return false;
+}
+
+// 开始计时
+function startTimer() {
+    if (isTimerRunning) return;
+    
+    isTimerRunning = true;
+    startTime = Date.now() - elapsedTime;
+    
+    timerInterval = setInterval(function() {
+        elapsedTime = Date.now() - startTime;
+        var seconds = (elapsedTime / 1000).toFixed(1);
+        elCurrentTime.textContent = seconds;
+    }, 100);
+}
+
+// 停止计时
+function stopTimer() {
+    if (!isTimerRunning) return;
+    
+    isTimerRunning = false;
+    clearInterval(timerInterval);
+    
+    var finalTime = elapsedTime / 1000;
+    return finalTime;
+}
+
+// 重置游戏（小球回起点 + 重新开始计时）
+function resetTimer() {
+    // 停止当前计时
+    stopTimer();
+    elapsedTime = 0;
+    elCurrentTime.textContent = '0.0';
+    
+    // 停止小球移动控制
+    window.removeEventListener('keydown', maze.keyDownHandler);
+    window.removeEventListener('keyup', maze.keyUpHandler);
+    window.removeEventListener('devicemotion', maze.motionHandler);
+    maze.curKey = '';
+    window.clearInterval(maze.int);
+    
+    // 重置小球位置到起点
+    maze.ballX = maze.entrance.x * maze.step;
+    maze.ballY = maze.entrance.y * maze.step;
+    maze.ballSpeedX = 0;
+    maze.ballSpeedY = 0;
+    maze.time = null;
+    elBall.style.left = maze.ballX + 'px';
+    elBall.style.top = maze.ballY + 'px';
+    
+    // 如果游戏已经开始，重新启动计时和小球控制
+    if (elStartGame.classList.contains('disabled')) {
+        startTimer();
+        maze.startMove();
+        M.toast({
+            html: '<span class="teal-text text-accent-2">游戏已重置，重新开始计时！</span>',
+            displayLength: 2000,
+        });
+    }
+}
+
+// 检查并更新纪录
+function checkAndUpdateRecord(time) {
+    var isNewRecord = saveBestTime(time);
+    
+    if (isNewRecord) {
+        elBestTime.textContent = time.toFixed(1) + '秒';
+        showNewRecordModal(time);
+    }
+    
+    return isNewRecord;
+}
+
+// 显示打破纪录弹窗
+function showNewRecordModal(time) {
+    elNewRecordTime.textContent = time.toFixed(1) + '秒';
+    var modal = M.Modal.getInstance(document.querySelector('#new-record-modal'));
+    if (modal) {
+        modal.open();
+    }
+}
+
+// 页面加载时读取历史纪录
+document.addEventListener('DOMContentLoaded', function() {
+    loadBestTime();
+    
+    // 初始化打破纪录弹窗
+    var newRecordModal = document.querySelector('#new-record-modal');
+    if (newRecordModal) {
+        M.Modal.init(newRecordModal, {
+            dismissible: true,
+            startingTop: '10%',
+            endingTop: '10%'
+        });
+    }
+});
+
 // 监听地图尺寸调整
 elMazeSize.addEventListener("change", function () {
+    // 停止计时器
+    stopTimer();
+    elapsedTime = 0;
+    elCurrentTime.textContent = '0.0';
+    
     maze = genMaze({
         width: +this.value,
         height: +this.value,
@@ -1257,6 +1412,11 @@ elMazeSize.addEventListener("change", function () {
 
 // 监听游戏难度调整
 elGameLevel.addEventListener("change", function () {
+    // 停止计时器
+    stopTimer();
+    elapsedTime = 0;
+    elCurrentTime.textContent = '0.0';
+    
     maze = genMaze({
         width: +elMazeSize.value,
         height: +elMazeSize.value,
