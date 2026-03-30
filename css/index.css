@@ -24,3 +24,58 @@
     width: 100%;
     transform: translateX(-50%);
 }
+
+.step-panel {
+    position: fixed;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 180px;
+    padding: 15px;
+    border-radius: 12px;
+    text-align: center;
+    z-index: 100;
+}
+
+.step-title {
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid #e0f2f1;
+}
+
+.step-content {
+    font-size: 14px;
+    color: #555;
+}
+
+.current-steps {
+    margin-bottom: 8px;
+    padding: 8px;
+    background: #e0f2f1;
+    border-radius: 6px;
+}
+
+.best-record {
+    padding: 8px;
+    background: #fce4ec;
+    border-radius: 6px;
+}
+
+#currentSteps, #bestRecord {
+    font-weight: bold;
+    color: #00796b;
+}
+
+@media (max-width: 768px) {
+    .step-panel {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        margin: 10px auto;
+        width: 90%;
+        max-width: 200px;
+    }
+}
